@@ -1,7 +1,7 @@
 name: thematic_names
 description: >-
-  The dependency-free package generates an infinite number of thematic calibrated unique names.
-repository: https://github.com/signmotion/thematic_names.git
+  Generate an endless stream of curated thematic names in Dart: one thousand unique calibrated names per theme, looped without repetition.
+repository: https://github.com/syrokomskyi/thematic_names
 topics:
   - generator
   - names-generator
