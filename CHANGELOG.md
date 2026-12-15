@@ -3,6 +3,12 @@
 All notable changes to the project `ThematicNames` will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## Unreleased
+
+- Made custom-theme validation deliberate: empty titles/data and duplicate entry titles now throw `ArgumentError`, caller-owned input sets are copied, unsupported language codes and negative skip counts are rejected explicitly.
+- Made iteration state private and `current` non-consuming, so reading it no longer changes which name the first `next` returns.
+- Corrected the principle-test length oracle, added unique-title coverage, removed the unused `json_annotation` dev dependency, moved example output to `_output`, and made CI analysis strict.
+
 ## 0.4.3
 
 - Provided a link to [webduet.de](https://webduet.de "The Modern Planet-Scale Site for Your Ambitions") into `README`.

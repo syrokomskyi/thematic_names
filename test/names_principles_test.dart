@@ -24,6 +24,14 @@ void main() {
       }
     });
 
+    test('Principle 1b: Every set contains exactly 1000 unique titles.', () {
+      const count = 1000;
+      for (final names in list) {
+        final titles = names.all.map((r) => r.title).toSet();
+        expect(titles.length, count, reason: names.title);
+      }
+    });
+
     test(
         'Principle 2: All names for initialize `Names` ordered by abc.'
         ' Case insensetivity.',
@@ -49,7 +57,7 @@ void main() {
     test(
         'Principle 8: The length of names is from 2 characters and does'
         ' not exceed 120 characters.',
-        () => checkAllNames(checkLengthBetween2And100Characters));
+        () => checkAllNames(checkLengthBetween2And120Characters));
 
     test(
         'Principle 9: Any word in the name contains at least 2 characters'
@@ -63,6 +71,13 @@ void main() {
         "Principle 10: The first word in the name has no such word in it:"
         ' sides of the world, directions, distances, etc.',
         () => checkAllNames(checkIsExcludeInFirstWordDirectionDistancesEtc));
+
+    test('Length oracle rejects values outside the documented boundaries', () {
+      expect(checkLengthBetween2And120Characters({'A'}), isFalse);
+      expect(checkLengthBetween2And120Characters({'x' * 121}), isFalse);
+      expect(checkLengthBetween2And120Characters({'Ab'}), isTrue);
+      expect(checkLengthBetween2And120Characters({'x' * 120}), isTrue);
+    });
   });
 }
 
@@ -156,10 +171,10 @@ bool checkIsContainsOnlyAcceptedAbcInLanguage(Set<String> l) {
   return true;
 }
 
-bool checkLengthBetween2And100Characters(Set<String> l) {
+bool checkLengthBetween2And120Characters(Set<String> l) {
   for (final name in l) {
-    if (name.length < 2 && name.length > 120) {
-      print('checkLengthBetween2And100Characters() `$name`');
+    if (name.length < 2 || name.length > 120) {
+      print('checkLengthBetween2And120Characters() `$name`');
       return false;
     }
   }

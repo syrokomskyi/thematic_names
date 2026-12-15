@@ -16,4 +16,4 @@ dart pub get
 dart run example/main.dart
 ```
 
-The program writes `all_names.txt` into the working directory. The example source is `example/main.dart`; it resolves the package through the repository root rather than its own `pubspec.yaml`.
+The program writes `_output/all_names.txt` below the working directory and prints that path before drawing four names. The example source is `example/main.dart`; it resolves the package through the repository root rather than its own `pubspec.yaml`.

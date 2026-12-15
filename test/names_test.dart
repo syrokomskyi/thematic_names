@@ -8,8 +8,8 @@ void main() {
 
       final first = names.current;
       expect(first, names.firstFromAll);
-      expect(names.next.title, isNotEmpty);
-      expect(names.current != first, true);
+      expect(names.next, first);
+      expect(names.current, first);
       expect(names.loop, 0);
     });
 
@@ -73,6 +73,62 @@ void main() {
         names.lastFromAll.synopsis,
         'A veil made of zircon, symbolizing protection and beauty.',
       );
+    });
+
+    test('Constructor rejects invalid custom input', () {
+      expect(
+        () => Names('', const {(title: 'Valid', synopsis: null)}),
+        throwsArgumentError,
+      );
+      expect(() => Names('Custom', <NameR>{}), throwsArgumentError);
+      expect(
+        () => Names('Custom', const {
+          (title: 'Duplicate', synopsis: null),
+          (title: 'Duplicate', synopsis: 'Different'),
+        }),
+        throwsArgumentError,
+      );
+    });
+
+    test('Constructor input cannot be corrupted by later external mutation',
+        () {
+      final data = <NameR>{
+        (title: 'One', synopsis: null),
+        (title: 'Two', synopsis: null),
+      };
+      final names = Names('Custom', data, randomizeOnInit: false);
+
+      data.clear();
+
+      expect(names.count, 2);
+      expect(names.next.title, 'One');
+    });
+
+    test('Unsupported language is rejected deliberately', () {
+      expect(
+        () => Names.stars(languageCode: SupportedLanguage.undefined),
+        throwsArgumentError,
+      );
+    });
+
+    test('Negative skip is rejected and zero skip is a no-op', () {
+      final names = Names.stars(randomizeOnInit: false);
+
+      expect(() => names.skip(-1), throwsArgumentError);
+      names.skip(0);
+      expect(names.next, names.firstFromAll);
+    });
+
+    test('Reading current does not consume the first name', () {
+      final names = Names.stars(randomizeOnInit: false);
+      final first = names.firstFromAll;
+      final second = names.all.elementAt(1);
+
+      expect(names.current, first);
+      expect(names.next, first);
+      expect(names.current, first);
+      expect(names.next, second);
+      expect(names.current, second);
     });
   });
 }

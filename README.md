@@ -82,11 +82,12 @@ Aetheria Essence
 | `Names.planets` | factory | One thousand planet names. |
 | `Names.stars` | factory | One thousand star names. |
 | `Names.volcanos` | factory | One thousand volcano names. |
+| `Names` | constructor | Custom endless stream over caller-supplied entries; empty titles/data and duplicate entry titles throw `ArgumentError`, and the input set is copied. |
 | `next` | getter | The next name; restarts the loop at the end of the set, so the stream is endless. |
-| `current` | getter | The name at the iterator position, with the loop number appended when `withLoopNumber` is on and the first pass is over. |
-| `all` | getter | The unmodifiable set of every name in the theme. |
-| `count` | getter | Number of names in the theme — exactly 1000, pinned by tests. |
-| `skip` | method | Advances the stream by a number of names. |
+| `current` | getter | The current name without advancing the stream; before the first `next` it is the first name, with the loop number appended when `withLoopNumber` is on and the first pass is over. |
+| `all` | getter | The unmodifiable set of every name in the current pass order. |
+| `count` | getter | Number of names in the theme — exactly 1000 for bundled themes, pinned by tests. |
+| `skip` | method | Advances the stream by a non-negative number of names; negative counts throw `ArgumentError`. |
 | `loop` | getter | How many times the stream has restarted. |
 | `NameR` | record type | One entry: a `title` and an optional `synopsis`. |
 | `randomizeOnInit` | option | Shuffles the order on creation; on by default. |
@@ -157,15 +158,13 @@ Use the capability map for the complete API surface. Generated API documentation
 
 The package is pure Dart, offline, dependency-free, and runs wherever the Dart SDK runs.
 
-The curated lists ship in English only; the `SupportedLanguage` enum and the per-language file structure are in place for additional languages, but none are bundled yet. Names are curated strings, not generated speech — they are unique within a theme but carry no trademark or availability guarantee.
+The curated lists ship in English only; the `SupportedLanguage` enum and the per-language file structure are in place for additional languages, but none are bundled yet. Factory calls with a language that has no bundled data throw `ArgumentError` deliberately. Names are curated strings, not generated speech — they are unique within a theme but carry no trademark or availability guarantee.
+
+Constructor and argument misuse is not converted into stream failure: custom themes must have a non-empty title, non-empty data, and unique non-empty entry titles; negative `skip` counts throw `ArgumentError`. Reading `current` does not consume a name, so the first `next` remains the first name in the current pass order.
 
 ## Verification
 
-CI runs on Dart stable on Ubuntu. The workflow checks formatting, runs static analysis, and executes unit tests.
-
-The workflow does not measure coverage, test the lower Dart SDK bound, or run matrix builds across operating systems.
-
-See [Dart CI](https://github.com/syrokomskyi/thematic_names/actions/workflows/dart-ci.yml) and the [test suite](https://github.com/syrokomskyi/thematic_names/tree/master/test).
+CI runs on Dart stable on Ubuntu. The workflow checks formatting, runs fatal-info/fatal-warning static analysis, and executes the unit-test suite.
 
 ## Contributing
 

@@ -16,9 +16,10 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        agis.title[languageCode]!,
-        agis.names[languageCode]!,
+      _localized(
+        agis.title,
+        agis.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
@@ -31,9 +32,10 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        bakeries.title[languageCode]!,
-        bakeries.names[languageCode]!,
+      _localized(
+        bakeries.title,
+        bakeries.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
@@ -46,9 +48,10 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        fantasy_countries.title[languageCode]!,
-        fantasy_countries.names[languageCode]!,
+      _localized(
+        fantasy_countries.title,
+        fantasy_countries.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
@@ -61,9 +64,10 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        planet.title[languageCode]!,
-        planet.names[languageCode]!,
+      _localized(
+        planet.title,
+        planet.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
@@ -76,9 +80,10 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        stars.title[languageCode]!,
-        stars.names[languageCode]!,
+      _localized(
+        stars.title,
+        stars.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
@@ -91,54 +96,98 @@ class Names {
     bool preserveOrderAfterEnd = true,
     bool withLoopNumber = true,
   }) =>
-      Names(
-        volcano.title[languageCode]!,
-        volcano.names[languageCode]!,
+      _localized(
+        volcano.title,
+        volcano.names,
+        languageCode,
         randomizeOnInit: randomizeOnInit,
         preserveOrderAfterEnd: preserveOrderAfterEnd,
         withLoopNumber: withLoopNumber,
       );
 
+  /// Creates a custom endless stream over [data].
+  ///
+  /// The title and every entry title must be non-empty, [data] must not be
+  /// empty, and entry titles must be unique. Invalid input throws
+  /// [ArgumentError].
   Names(
     this.title,
     Set<NameR> data, {
     this.randomizeOnInit = true,
     this.preserveOrderAfterEnd = true,
     this.withLoopNumber = true,
-  })  : assert(title.isNotEmpty, 'The title of names should be set.'),
-        assert(data.isNotEmpty, 'The list of names should be not empty.'),
-        _data = data {
-    _init();
-  }
+  }) {
+    if (title.trim().isEmpty) {
+      throw ArgumentError.value(title, 'title', 'must not be empty');
+    }
+    if (data.isEmpty) {
+      throw ArgumentError.value(data, 'data', 'must contain at least one name');
+    }
 
-  void _init() {
-    ++_loop;
-
-    if (randomizeOnInit) {
-      if (loop == 0 || loop > 0 && !preserveOrderAfterEnd) {
-        _data = {
-          ...[..._data]..shuffle(),
-        };
+    final titles = <String>{};
+    for (final name in data) {
+      if (name.title.trim().isEmpty) {
+        throw ArgumentError.value(
+          name.title,
+          'data',
+          'entry titles must not be empty',
+        );
+      }
+      if (!titles.add(name.title)) {
+        throw ArgumentError.value(
+          name.title,
+          'data',
+          'entry titles must be unique',
+        );
       }
     }
 
-    // set the iterator to the first element
-    it = _data.iterator;
+    _data = List<NameR>.of(data, growable: false);
+    if (randomizeOnInit) {
+      _data.shuffle();
+    }
+  }
+
+  static Names _localized(
+    Map<SupportedLanguage, String> titles,
+    Map<SupportedLanguage, Set<NameR>> names,
+    SupportedLanguage languageCode, {
+    required bool randomizeOnInit,
+    required bool preserveOrderAfterEnd,
+    required bool withLoopNumber,
+  }) {
+    final title = titles[languageCode];
+    final data = names[languageCode];
+    if (title == null || data == null) {
+      throw ArgumentError.value(
+        languageCode,
+        'languageCode',
+        'no names are bundled for this language',
+      );
+    }
+
+    return Names(
+      title,
+      data,
+      randomizeOnInit: randomizeOnInit,
+      preserveOrderAfterEnd: preserveOrderAfterEnd,
+      withLoopNumber: withLoopNumber,
+    );
   }
 
   /// Title of this set.
   final String title;
 
-  /// All names of this set.
-  Set<NameR> _data;
+  /// Ordered names in the current pass.
+  late final List<NameR> _data;
 
   /// Shuffle the names after create an object or reinitialize it.
-  /// See [preserveOrderAfterEnd], [_init].
+  /// See [preserveOrderAfterEnd].
   final bool randomizeOnInit;
 
   /// Preserve initialized order of the names when have reached the end of
   /// the name list.
-  /// Have not an effect when [randomizeOnConstruct] == `false`.
+  /// Has no effect when [randomizeOnInit] == `false`.
   final bool preserveOrderAfterEnd;
 
   /// Add a number to title after getting all name set.
@@ -149,28 +198,24 @@ class Names {
   Set<NameR> get all => Set.unmodifiable(_data);
 
   /// Count of names for created theme.
-  /// Always equals 1000. See [names_principles_test.dart].
+  /// Curated themes always equal 1000.
   int get count => _data.length;
 
   /// Next name. Infinity list.
   NameR get next {
-    if (!it.moveNext()) {
-      _init();
+    if (_index + 1 >= _data.length) {
+      _restartPass();
     }
 
+    ++_index;
     return current;
   }
 
-  /// Current name.
+  /// Current name without advancing the stream.
+  ///
+  /// Before the first [next], this is the first name in the current pass.
   NameR get current {
-    late NameR r;
-    try {
-      r = it.current;
-    } catch (_) {
-      it.moveNext();
-      r = it.current;
-    }
-
+    final r = _data[_index < 0 ? 0 : _index];
     return (
       title: _loop == 0 || !withLoopNumber ? r.title : '${r.title} $_loop',
       synopsis: r.synopsis,
@@ -178,21 +223,36 @@ class Names {
   }
 
   /// Skip [n] names. Infinity list.
+  ///
+  /// Throws [ArgumentError] when [n] is negative.
   void skip(int n) {
+    if (n < 0) {
+      throw ArgumentError.value(n, 'n', 'must not be negative');
+    }
     for (var i = 0; i < n; ++i) {
       next;
     }
   }
 
+  /// First name in the current pass order.
   NameR get firstFromAll => _data.first;
 
+  /// Last name in the current pass order.
   NameR get lastFromAll => _data.last;
 
-  // The pointer to the current name.
-  late Iterator<NameR> it;
+  void _restartPass() {
+    ++_loop;
+    if (randomizeOnInit && !preserveOrderAfterEnd) {
+      _data.shuffle();
+    }
+    _index = -1;
+  }
+
+  // The zero-based position in the current pass, or -1 before the first draw.
+  int _index = -1;
 
   // How many times did we go through the all names.
-  int _loop = -1;
+  int _loop = 0;
   int get loop => _loop;
 
   @override
