@@ -1,63 +1,103 @@
 # Changelog
 
-All notable changes to the project `ThematicNames` will be documented in this file.
-See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
+All notable changes to this project are documented here. Entries are grouped by type; repetitive documentation, CI, and dependency-only maintenance is summarized.
 
 ## Unreleased
 
-- Made custom-theme validation deliberate: empty titles/data and duplicate entry titles now throw `ArgumentError`, caller-owned input sets are copied, unsupported language codes and negative skip counts are rejected explicitly.
-- Made iteration state private and `current` non-consuming, so reading it no longer changes which name the first `next` returns.
-- Corrected the principle-test length oracle, added unique-title coverage, removed the unused `json_annotation` dev dependency, moved example output to `_output`, and made CI analysis strict.
+## 1.0.0
+
+### Changed
+
+- Advanced the package to the 1.x stabilization baseline as part of the fleet-wide major version reset.
+- Made custom-theme validation deliberate: empty titles/data, duplicate entry titles, unsupported language codes, and negative skip counts are rejected explicitly.
+- Caller-owned input sets are copied.
+- Iteration state is private and `current` is non-consuming, so reading it no longer changes which name the first `next` returns.
+
+### Fixed
+
+- Corrected the principle-test length oracle and added unique-title coverage.
+- Removed the unused `json_annotation` dev dependency, moved example output to `_output`, and made CI analysis strict.
 
 ## 0.4.3
 
-- Provided a link to [webduet.de](https://webduet.de "The Modern Planet-Scale Site for Your Ambitions") into `README`.
-- Enhanced [Fresher's badge](https://github.com/signmotion/fresher).
+### Docs
+
+- Added the webduet.de link and refreshed the Fresher badge.
+
+### CI/Infra
+
 - Upgraded dependencies.
 
 ## 0.4.2
 
-- Enhanced `README`: added an opening speech in Welcome section, What's New section, shorted sentences, added a link to [CodeTriangle](https://codetriage.com), added a quality code badge, replaced badges with supported platforms to <https://badgen.net/pub>, updated a curated list, provided emojis to some sections, etc.
-- Added CI for GitHub.
-- Added note to `pubspec.yaml` about version: compatible with <https://semver.org>.
-- Upgraded dependencies.
+### Docs
+
+- Iterated on README presentation, badges, curated links, and contribution guidance.
+
+### CI/Infra
+
+- Added GitHub CI, documented semver compatibility, and upgraded dependencies.
 
 ## 0.4.1
 
-- Added names to `README`.
-- Updated `example`.
+### Docs
+
+- Added names to README and updated the example.
 
 ## 0.4.0
 
-- Added a boolean `withLoopNumber` to display or not a number after going through the entire 1000 names.
-- Replaced empty strings for `synopses` to null.
+### Added
+
+- Added `withLoopNumber` to control whether a number is displayed after going through the entire 1000-name cycle.
+
+### Changed
+
+- Empty `synopses` strings were replaced with null.
 
 ## 0.3.0
 
+### Breaking
+
 - Renamed `NameR.name` to `NameR.title`.
-- Updated `example` and `README`.
+
+### Docs
+
+- Updated README and example.
 
 ## 0.2.1
 
-- Shared the type `NameR`.
+### Added
+
+- Shared the `NameR` type.
 
 ## 0.2.0
 
-- Introduced fantasy countries names with synopses for each names.
-- Added the 3 new principles:
-  - The length of names is from 2 characters and does not exceed 120 characters.
-  - Any word in the name contains at least 2 characters with language-dependent exceptions.
-  - The first word in the name has no such word in it: ['above', 'ahead', 'behind', 'below', 'bottom', 'down', 'east', 'far', 'great', 'greater', 'left', 'lower', 'near', 'nearest', 'new', 'newest', 'north', 'next', 'old', 'oldest', 'previos', 'previuos', 'right', 'south', 'top', 'up', 'upper', 'west'].
-- Introduced `Names.skip(n)` to skip `n` names.
-- Added `README` to `example`.
-- Updated `README`.
+### Added
+
+- Introduced fantasy country names with synopses.
+- Added naming principles for length, minimum word size, and discouraged leading directional/comparative words.
+- Introduced `Names.skip(n)`.
+
+### Docs
+
+- Updated README and added an example README.
+
+### CI/Infra
+
 - Upgraded dependencies.
 
 ## 0.1.1
 
-- Updated `README`.
+### Docs
+
+- Updated README.
+
+### CI/Infra
+
 - Upgraded dependencies.
 
 ## 0.1.0
+
+### Added
 
 - Initial release.
